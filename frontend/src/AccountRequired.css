@@ -1,0 +1,128 @@
+
+.account-required {
+  min-height: calc(100vh - 150px);
+  padding: 55px 35px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f2f9f7;
+  box-sizing: border-box;
+}
+
+.account-welcome-card {
+  width: 100%;
+  max-width: 760px;
+  padding: 55px 65px;
+  box-sizing: border-box;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #e0eee8;
+  border-radius: 22px;
+  box-shadow: 0 12px 35px rgba(25, 61, 54, 0.08);
+}
+
+.account-icon {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  background: #e2f3e9;
+  color: #087d72;
+}
+
+.account-icon span {
+  font-size: 43px;
+}
+
+.account-eyebrow {
+  display: block;
+  margin-bottom: 15px;
+  color: #16845f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.account-welcome-card h2 {
+  margin: 0 0 16px;
+  color: #193d36;
+  font-size: clamp(27px, 4vw, 38px);
+  line-height: 1.2;
+}
+
+.account-welcome-card p {
+  max-width: 550px;
+  margin: 0 auto;
+  color: #687d76;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.account-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+
+.account-actions button {
+  min-width: 175px;
+  padding: 14px 24px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.account-signin-btn {
+  color: white;
+  background: #087d72;
+  border: 1px solid #087d72;
+}
+
+.account-signin-btn:hover {
+  background: #06675f;
+  transform: translateY(-2px);
+}
+
+.account-register-btn {
+  color: #087d72;
+  background: white;
+  border: 1px solid #087d72;
+}
+
+.account-register-btn:hover {
+  background: #eaf5f0;
+  transform: translateY(-2px);
+}
+
+.account-bottom-text {
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid #edf2ef;
+  color: #82948d;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .account-required {
+    padding: 30px 16px;
+  }
+
+  .account-welcome-card {
+    padding: 38px 22px;
+  }
+
+  .account-actions {
+    flex-direction: column;
+  }
+
+  .account-actions button {
+    width: 100%;
+  }
+}

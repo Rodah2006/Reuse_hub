@@ -1,0 +1,72 @@
+
+.account-required-page {
+  min-height: 75vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
+  background-color: #f2f9f7;
+  font-family: Arial, sans-serif;
+}
+
+.account-required-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 30px;
+  text-align: center;
+  background-color: #ffffff;
+  border: 1px solid #dce9e4;
+  border-radius: 14px;
+  box-shadow: 0 5px 20px rgba(21, 59, 56, 0.07);
+}
+
+.account-required-icon {
+  font-size: 38px;
+  margin-bottom: 15px;
+}
+
+.account-required-card h1 {
+  color: #153b38;
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+
+.account-required-card p {
+  color: #64756e;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 25px;
+}
+
+.account-required-card button {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 10px;
+  border: none;
+  border-radius: 7px;
+  background-color: #168477;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.account-required-card button:hover {
+  background-color: #0d665e;
+}
+
+.account-required-card .account-back-button {
+  background-color: transparent;
+  color: #168477;
+  border: 1px solid #168477;
+}
+
+
+.app-loading {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f2f7f4;
+  color: #193d36;
+  font-size: 18px;
+}

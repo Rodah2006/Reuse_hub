@@ -1,0 +1,737 @@
+
+/* =================================
+   REUSEHUB HOMEPAGE
+================================= */
+
+.home-page {
+  width: 100%;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #153b38;
+  background-color: #f2f9f7;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.home-page * {
+  box-sizing: border-box;
+}
+
+/* =================================
+   HERO SECTION
+================================= */
+
+.hero-section {
+  background: linear-gradient(135deg, #0b403b 0%, #10564e 100%);
+  padding: 54px 7% 38px;
+  color: #ffffff;
+}
+
+.hero-content {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 48px;
+  align-items: center;
+  margin-bottom: 38px;
+}
+
+.hero-text {
+  padding: 10px 0;
+}
+
+.hero-label,
+.section-heading > span,
+.collector-label {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  margin-bottom: 16px;
+  color: #9bd9cb;
+}
+
+.hero-label span {
+  color: #ffd65b;
+  padding: 0 3px;
+}
+
+.hero-text h1 {
+  font-size: clamp(32px, 3.3vw, 46px);
+  line-height: 1.13;
+  font-weight: 700;
+  max-width: 480px;
+  margin: 0 0 19px;
+  letter-spacing: -1px;
+}
+
+.hero-text h1 span {
+  color: #a9e1d4;
+}
+
+.hero-text p {
+  font-size: 14px;
+  line-height: 1.85;
+  color: #d5e8e4;
+  max-width: 430px;
+  margin: 0 0 25px;
+}
+
+.hero-explore-btn {
+  background-color: #ffd65b;
+  color: #173e38;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 21px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-explore-btn span {
+  margin-left: 10px;
+  font-size: 16px;
+}
+
+.hero-explore-btn:hover {
+  background-color: #ffe28b;
+  transform: translateY(-2px);
+}
+
+.hero-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  color: #b9d8d1;
+  font-size: 11px;
+}
+
+.hero-note-icon {
+  color: #ffd65b;
+  font-size: 17px;
+}
+
+/* =================================
+   HERO PHOTOGRAPH
+================================= */
+
+.hero-image {
+  position: relative;
+  width: 100%;
+  height: 315px;
+  overflow: hidden;
+  border-radius: 15px;
+  background-color: #bde5dd;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.2);
+}
+
+.hero-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.hero-image:hover .hero-photo {
+  transform: scale(1.035);
+}
+
+.hero-image-caption {
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 13px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 13px;
+  background-color: rgba(11, 64, 59, 0.88);
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 10px;
+  backdrop-filter: blur(5px);
+}
+
+.caption-icon {
+  width: 19px;
+  height: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #a9e1d4;
+  color: #0b403b;
+  border-radius: 50%;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* =================================
+   ACTION CARDS
+================================= */
+
+.action-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.action-card {
+  background-color: #ffffff;
+  color: #153b38;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 13px;
+  padding: 23px;
+  min-height: 190px;
+  box-shadow: 0 5px 17px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 22px rgba(0, 0, 0, 0.12);
+}
+
+.action-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.action-card-icon {
+  width: 37px;
+  height: 37px;
+  border-radius: 10px;
+  background-color: #e1f5f1;
+  color: #087d72;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+}
+
+.action-card-tag {
+  color: #91a49f;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.action-card h3 {
+  font-size: 16px;
+  margin: 0 0 9px;
+}
+
+.action-card p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #78918c;
+  margin: 0 0 17px;
+  max-width: 430px;
+}
+
+.card-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.primary-btn,
+.outline-btn {
+  display: inline-block;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 11px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.primary-btn {
+  background-color: #087d72;
+  border: 1px solid #087d72;
+  color: #ffffff;
+}
+
+.primary-btn span {
+  margin-left: 6px;
+}
+
+.primary-btn:hover {
+  background-color: #0b403b;
+  border-color: #0b403b;
+}
+
+.outline-btn {
+  background-color: #ffffff;
+  border: 1px solid #087d72;
+  color: #164a44;
+}
+
+.outline-btn:hover {
+  background-color: #e1f5f1;
+}
+
+/* =================================
+   STATISTICS SECTION
+================================= */
+
+.statistics-section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  padding: 38px 7% 34px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5eeeb;
+}
+
+.stat-item {
+  padding: 5px;
+  border-right: 1px solid #e5eeeb;
+}
+
+.stat-item:last-child {
+  border-right: none;
+}
+
+.stat-item h2 {
+  font-size: 27px;
+  margin: 0 0 7px;
+  color: #087d72;
+}
+
+.stat-item p {
+  font-size: 12px;
+  color: #718985;
+  margin: 0;
+}
+
+/* =================================
+   SECTION HEADINGS
+================================= */
+
+.section-heading {
+  text-align: center;
+  margin: 0 auto 28px;
+  max-width: 570px;
+}
+
+.section-heading > span {
+  color: #087d72;
+  margin-bottom: 9px;
+}
+
+.section-heading h2 {
+  font-size: 25px;
+  margin: 0 0 10px;
+  color: #153b38;
+}
+
+.section-heading p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #718985;
+  margin: 0;
+}
+
+/* =================================
+   EXPLORE BY MATERIAL
+================================= */
+
+.materials-section {
+  background-color: #f2f9f7;
+  padding: 48px 10% 52px;
+}
+
+.materials-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 19px;
+}
+
+.material-card {
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid #e1eeea;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #153b38;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 0 15px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.material-image-wrap {
+  width: 100%;
+  height: 135px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.material-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.material-name {
+  padding: 0 28px 0 10px;
+}
+
+.material-arrow {
+  position: absolute;
+  right: 13px;
+  bottom: 12px;
+  color: #087d72;
+  font-size: 16px;
+}
+
+.material-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 7px 19px rgba(21, 59, 56, 0.12);
+}
+
+.material-card:hover .material-image {
+  transform: scale(1.06);
+}
+
+/* =================================
+   HOW IT WORKS
+================================= */
+
+.how-section {
+  background-color: #e1f5f1;
+  padding: 48px 10%;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 19px;
+}
+
+.step-card {
+  background-color: #ffffff;
+  border: 1px solid #e5efec;
+  border-radius: 12px;
+  padding: 23px;
+  min-height: 155px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(21, 59, 56, 0.08);
+}
+
+.step-number {
+  color: #087d72;
+  font-size: 23px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.step-card h3 {
+  font-size: 14px;
+  margin: 0 0 10px;
+  color: #153b38;
+}
+
+.step-card p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #718985;
+  margin: 0;
+}
+
+/* =================================
+   COLLECTOR SECTION
+================================= */
+
+.collector-section {
+  background: linear-gradient(135deg, #0b403b, #10564e);
+  color: #ffffff;
+  text-align: center;
+  padding: 55px 20px;
+}
+
+.collector-content {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.collector-label {
+  color: #9bd9cb;
+  margin-bottom: 12px;
+}
+
+.collector-section h2 {
+  font-size: 25px;
+  margin: 0 0 13px;
+}
+
+.collector-section p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #d1e5e1;
+  margin: 0 0 23px;
+}
+
+.collector-btn {
+  display: inline-block;
+  background-color: #ffd65b;
+  color: #173e38;
+  border: none;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 14px 23px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.collector-btn span {
+  margin-left: 8px;
+}
+
+.collector-btn:hover {
+  background-color: #ffe28b;
+  transform: translateY(-2px);
+}
+
+/* =================================
+   FOOTER
+================================= */
+
+.footer {
+  background-color: #ffffff;
+  border-top: 1px solid #e5eeeb;
+  padding: 25px 7%;
+  text-align: center;
+}
+
+.footer-brand {
+  color: #087d72;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.footer p {
+  color: #718985;
+  font-size: 11px;
+  margin: 0 0 7px;
+}
+
+.footer span {
+  color: #9aaba6;
+  font-size: 10px;
+}
+
+/* =================================
+   TABLET RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 900px) {
+  .hero-section {
+    padding: 40px 5% 30px;
+  }
+
+  .hero-content {
+    gap: 25px;
+  }
+
+  .hero-text h1 {
+    font-size: 32px;
+  }
+
+  .hero-image {
+    height: 245px;
+  }
+
+  .materials-section,
+  .how-section {
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .materials-grid {
+    gap: 13px;
+  }
+
+  .material-image-wrap {
+    height: 115px;
+  }
+
+  .action-card {
+    padding: 18px;
+  }
+}
+
+/* =================================
+   MOBILE RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 600px) {
+  .hero-section {
+    padding: 32px 5% 25px;
+  }
+
+  .hero-content {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-bottom: 27px;
+  }
+
+  .hero-text {
+    padding: 0;
+  }
+
+  .hero-text h1 {
+    font-size: 32px;
+    max-width: 100%;
+  }
+
+  .hero-text p {
+    font-size: 13px;
+  }
+
+  .hero-image {
+    height: 220px;
+  }
+
+  .action-cards {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .action-card {
+    min-height: auto;
+    padding: 19px;
+  }
+
+  .statistics-section {
+    padding: 27px 3%;
+  }
+
+  .stat-item h2 {
+    font-size: 20px;
+  }
+
+  .stat-item p {
+    font-size: 10px;
+  }
+
+  .materials-section,
+  .how-section {
+    padding: 38px 5%;
+  }
+
+  .section-heading h2 {
+    font-size: 22px;
+  }
+
+  .materials-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .material-image-wrap {
+    height: 125px;
+  }
+
+  .steps-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .step-card {
+    min-height: auto;
+  }
+
+  .collector-section {
+    padding: 43px 18px;
+  }
+
+  .collector-section h2 {
+    font-size: 22px;
+  }
+
+  .footer {
+    padding: 22px 5%;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-text h1 {
+    font-size: 28px;
+  }
+
+  .card-buttons {
+    flex-direction: column;
+  }
+
+  .card-buttons button {
+    width: 100%;
+  }
+
+  .hero-image {
+    height: 190px;
+  }
+}
+
+
+.seller-message-box {
+  margin-top: 22px;
+  padding: 18px;
+  background: #f2f9f7;
+  border: 1px solid #d6e9e3;
+  border-radius: 12px;
+}
+
+.seller-message-box h3 {
+  margin: 0 0 8px;
+  color: #153b38;
+}
+
+.seller-message-box p {
+  color: #52736b;
+  font-size: 14px;
+}
+
+.seller-message-box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #cbded8;
+  border-radius: 8px;
+  resize: vertical;
+  font: inherit;
+}
+
+.seller-message-box button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message-feedback {
+  margin-top: 10px;
+  font-weight: 600;
+}

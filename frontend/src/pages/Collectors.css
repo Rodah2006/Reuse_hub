@@ -1,0 +1,400 @@
+
+/* =========================================
+   REUSEHUB - COLLECTORS DIRECTORY
+   Elegant & Inviting Design
+========================================= */
+
+.collectors-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f3f8f5;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #193d36;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.collectors-content {
+  flex: 1;
+  width: 90%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px 0 55px;
+}
+
+.collectors-content h1 {
+  color: #193d36;
+  font-size: 31px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  margin: 0 0 12px;
+}
+
+.collectors-content h1::after {
+  content: "";
+  display: block;
+  width: 55px;
+  height: 4px;
+  margin-top: 13px;
+  border-radius: 10px;
+  background: #28a879;
+}
+
+/* Welcoming introduction */
+
+.collectors-content::before {
+  content: "CONNECT WITH LOCAL RECYCLING PARTNERS";
+  display: inline-block;
+  margin-bottom: 13px;
+  color: #26966b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+/* =========================================
+   SEARCH AREA
+========================================= */
+
+.collector-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 22px;
+  background: linear-gradient(120deg, #193d36, #286b58);
+  border-radius: 17px;
+  margin: 27px 0 35px;
+  box-shadow: 0 9px 24px rgba(25, 61, 54, 0.12);
+  overflow: hidden;
+}
+
+.collector-search::after {
+  content: "♻";
+  position: absolute;
+  right: 24px;
+  top: -28px;
+  font-size: 115px;
+  color: rgba(255, 255, 255, 0.055);
+  pointer-events: none;
+}
+
+.collector-search select,
+.collector-search input {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  height: 47px;
+  padding: 0 15px;
+  border: 1px solid #e2ece7;
+  border-radius: 9px;
+  background: #fff;
+  color: #31534a;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.collector-search select:focus,
+.collector-search input:focus {
+  border-color: #55c99a;
+  box-shadow: 0 0 0 3px rgba(85, 201, 154, 0.2);
+}
+
+.collector-search input::placeholder {
+  color: #8b9a93;
+}
+
+.collector-search button {
+  position: relative;
+  z-index: 1;
+  min-width: 115px;
+  height: 47px;
+  padding: 0 23px;
+  border: none;
+  border-radius: 9px;
+  background: #b9efd6;
+  color: #193d36;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.collector-search button:hover {
+  background: #d5f8e7;
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   COLLECTOR GRID
+========================================= */
+
+.collectors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* =========================================
+   COLLECTOR CARD
+========================================= */
+
+.collector-card {
+  position: relative;
+  padding: 25px;
+  background: #fff;
+  border: 1px solid #e1ece6;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(25, 61, 54, 0.045);
+  transition: transform 0.25s, box-shadow 0.25s,
+    border-color 0.25s;
+  overflow: hidden;
+}
+
+.collector-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #168477, #a9e8c9);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.collector-card:hover {
+  transform: translateY(-5px);
+  border-color: #c5e8d7;
+  box-shadow: 0 12px 28px rgba(25, 61, 54, 0.09);
+}
+
+.collector-card:hover::before {
+  opacity: 1;
+}
+
+/* Collector heading */
+
+.collector-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.collector-heading h3 {
+  margin: 0;
+  color: #193d36;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.3px;
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #e5f7ee;
+  color: #168477;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Collector details */
+
+.collector-type {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 13px 0 17px;
+  color: #7b8b83;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Accepted materials */
+
+.collector-materials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 17px 0 21px;
+}
+
+.collector-materials span {
+  padding: 7px 12px;
+  border: 1px solid #dcefe5;
+  border-radius: 20px;
+  background: #edf8f2;
+  color: #286b58;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.collector-card:hover .collector-materials span {
+  background: #e1f5e9;
+}
+
+/* Contact button */
+
+.contact-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 115px;
+  margin-top: 2px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #168477;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.contact-btn:hover {
+  background: #0d665e;
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   EMPTY SEARCH RESULTS
+========================================= */
+
+.no-collectors {
+  padding: 38px 20px;
+  border: 1px dashed #c8ded3;
+  border-radius: 13px;
+  background: #fff;
+  color: #718078;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.collectors-footer {
+  padding: 20px 5%;
+  border-top: 1px solid #e3eee8;
+  background: #fff;
+  text-align: center;
+}
+
+.collectors-footer p {
+  margin: 0;
+  color: #718078;
+  font-size: 11px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 800px) {
+  .collectors-content {
+    width: 92%;
+  }
+
+  .collectors-grid {
+    gap: 16px;
+  }
+
+  .collector-card {
+    padding: 20px;
+  }
+
+  .collector-heading h3 {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 650px) {
+  .collectors-content {
+    padding: 34px 0 42px;
+  }
+
+  .collectors-content h1 {
+    font-size: 25px;
+  }
+
+  .collector-search {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 17px;
+  }
+
+  .collector-search select,
+  .collector-search input,
+  .collector-search button {
+    width: 100%;
+  }
+
+  .collectors-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .collectors-content h1 {
+    font-size: 22px;
+  }
+
+  .collector-card {
+    padding: 18px;
+  }
+
+  .collector-heading {
+    align-items: flex-start;
+  }
+}
+
+
+.collectors-intro {
+  max-width: 680px;
+  margin: 0 0 22px;
+  color: #718078;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.collectors-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.collectors-results-heading h2 {
+  margin: 0;
+  color: #193d36;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.collectors-results-heading span {
+  color: #168477;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.collector-source {
+  margin: 0 0 18px;
+  color: #718078;
+  font-size: 12px;
+}
+
