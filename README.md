@@ -18,12 +18,12 @@ ReUse Hub addresses this gap by providing one platform where people can list unw
 
 Key Features
 
-- User Authentication: Users can register and log in to their accounts.
-- Item Listings: Users can upload items with photos, descriptions, categories and conditions.
-- Explore Items: Browse, search and filter available listings.
+- User Authentication: Users can register and log in to their accounts
+- Item Listings: Users can upload items with photos, descriptions, categories and conditions
+- Explore Items: Browse, search and filter available listings
 - Flexible Item Destinations: Choose to give away, sell, repair or recycle items.
-- Collectors Directory: Find collectors and recycling centres based on location and materials handled.
-- Messaging: Communicate with interested users and collectors.
+- Collectors Directory: Find collectors and recycling centres based on location and materials handled
+- Messaging: Communicate with interested users and collectors
 - Personal Dashboard: Manage listings and monitor activities.
 - M-Pesa Integration: Supports mobile money payments for applicable transactions.
 - Delivery Tracking: Allows users to monitor the progress of deliveries.
@@ -120,21 +120,21 @@ npm run dev
 
 Project Objectives
 
-- Encourage reuse and recycling of unwanted items.
-- Connect individuals with collectors and recycling centres.
-- Make reusable resources easier to discover and access.
-- Provide convenient communication and transaction features.
-- Promote responsible consumption and sustainable communities.
+- Encourage reuse and recycling of unwanted items
+- Connect individuals with collectors and recycling centres
+- Make reusable resources easier to discover and access
+- Provide convenient communication and transaction features
+- Promote responsible consumption and sustainable communities
 
 Sustainable Development Goals
 
 ReUse Hub contributes to:
 
-- Responsible Consumption and Production.
-- Sustainable Cities and Communities.
-- Climate Action.
+- Responsible Consumption and Production
+- Sustainable Cities and Communities
+- Climate Action
 
 Project Scope
 
-ReUse Hub focuses on connecting users and facilitating communication, item exchanges and applicable transactions. Delivery arrangements and tracking support the exchange process.
+ReUse Hub focuses on connecting users and facilitating communication, item exchanges and applicable transactions. Delivery arrangements and tracking support the exchange process
 
