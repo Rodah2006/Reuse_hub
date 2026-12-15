@@ -34,7 +34,6 @@ function App() {
 
   const [currentPage, setCurrentPage] = useState(() => {
     const savedPage = sessionStorage.getItem("reUseHubCurrentPage");
-
     return validPages.includes(savedPage) ? savedPage : "home";
   });
 
@@ -127,16 +126,50 @@ function App() {
     }
   }
 
+  // Open a conversation with a selected collector or item owner.
   function handleContactSeller(item) {
+    console.log("Message button clicked:", item);
+    console.log("Current logged-in user:", user);
+
     if (!isLoggedIn) {
+      console.warn("User is not logged in.");
       setCurrentPage("account-required");
       return;
     }
 
-    if (!item || item.owner_id === user?.id) return;
+    if (!item) {
+      console.error("No collector or item was provided.");
+      return;
+    }
 
-    setSelectedContact(item);
+    const currentUserId = user?.id ?? user?.user_id;
+    const recipientId = item.owner_id ?? item.user_id;
+
+    if (!recipientId) {
+      console.error("Recipient user ID is missing:", item);
+      return;
+    }
+
+    // Prevent users from starting a conversation with themselves.
+    if (
+      currentUserId != null &&
+      String(recipientId) === String(currentUserId)
+    ) {
+      console.warn("You cannot start a conversation with your own account.");
+      return;
+    }
+
+    const contact = {
+      ...item,
+      owner_id: recipientId,
+      owner_name: item.owner_name || item.name,
+      isCollector: Boolean(item.isCollector),
+    };
+
+    setSelectedContact(contact);
     setCurrentPage("messages");
+
+    console.log("Opening Messages for:", contact);
   }
 
   if (checkingSession) {

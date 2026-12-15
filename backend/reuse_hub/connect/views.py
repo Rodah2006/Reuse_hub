@@ -20,40 +20,25 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import (
-    Profile,
-    Item,
-    Conversation,
-    Message,
-    Delivery,
-    DeliveryUpdate,
-    Payment,
+    Profile, Item, Conversation, Message,
+    Delivery, DeliveryUpdate, Payment,
 )
 
 from .serializers import (
-    ProfileSerializer,
-    UserSerializer,
-    RegisterSerializer,
-    ItemSerializer,
-    ConversationSerializer,
-    MessageSerializer,
-    DeliverySerializer,
-    DeliveryUpdateSerializer,
-    PaymentSerializer,
+    ProfileSerializer, UserSerializer, RegisterSerializer,
+    ItemSerializer, ConversationSerializer, MessageSerializer,
+    DeliverySerializer, DeliveryUpdateSerializer, PaymentSerializer,
 )
 
 
-# ---------------------------------------------------------
 # CSRF
-# ---------------------------------------------------------
 
 @ensure_csrf_cookie
 def csrf_view(request):
     return JsonResponse({"detail": "CSRF cookie set."})
 
 
-# ---------------------------------------------------------
 # REGISTRATION
-# ---------------------------------------------------------
 
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
@@ -61,24 +46,16 @@ class RegisterView(generics.CreateAPIView):
     permission_classes = [permissions.AllowAny]
 
 
-# ---------------------------------------------------------
 # LOGIN
-# ---------------------------------------------------------
 
 def login_view(request):
     if request.method != "POST":
-        return JsonResponse(
-            {"detail": "Only POST requests are allowed."},
-            status=405
-        )
+        return JsonResponse({"detail": "Only POST requests are allowed."}, status=405)
 
     try:
         data = json.loads(request.body or "{}")
     except json.JSONDecodeError:
-        return JsonResponse(
-            {"detail": "Invalid JSON data."},
-            status=400
-        )
+        return JsonResponse({"detail": "Invalid JSON data."}, status=400)
 
     identifier = data.get("email") or data.get("username")
     password = data.get("password")
@@ -90,15 +67,11 @@ def login_view(request):
         )
 
     user_record = User.objects.filter(
-        Q(email__iexact=identifier) |
-        Q(username__iexact=identifier)
+        Q(email__iexact=identifier) | Q(username__iexact=identifier)
     ).first()
 
     if not user_record:
-        return JsonResponse(
-            {"detail": "Invalid login credentials."},
-            status=400
-        )
+        return JsonResponse({"detail": "Invalid login credentials."}, status=400)
 
     user = authenticate(
         request,
@@ -107,10 +80,7 @@ def login_view(request):
     )
 
     if user is None:
-        return JsonResponse(
-            {"detail": "Invalid login credentials."},
-            status=400
-        )
+        return JsonResponse({"detail": "Invalid login credentials."}, status=400)
 
     login(request, user)
 
@@ -120,27 +90,17 @@ def login_view(request):
     })
 
 
-# ---------------------------------------------------------
 # LOGOUT
-# ---------------------------------------------------------
 
 def logout_view(request):
     if request.method != "POST":
-        return JsonResponse(
-            {"detail": "Only POST requests are allowed."},
-            status=405
-        )
+        return JsonResponse({"detail": "Only POST requests are allowed."}, status=405)
 
     logout(request)
-
-    return JsonResponse({
-        "detail": "Logout successful."
-    })
+    return JsonResponse({"detail": "Logout successful."})
 
 
-# ---------------------------------------------------------
 # CURRENT USER
-# ---------------------------------------------------------
 
 def current_user(request):
     if not request.user.is_authenticated:
@@ -149,66 +109,47 @@ def current_user(request):
             status=401
         )
 
-    return JsonResponse({
-        "user": UserSerializer(request.user).data
-    })
+    return JsonResponse({"user": UserSerializer(request.user).data})
 
 
-# ---------------------------------------------------------
 # PROFILE
-# ---------------------------------------------------------
 
 class ProfileView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        profile, created = Profile.objects.get_or_create(
-            user=request.user
-        )
-
+        profile, created = Profile.objects.get_or_create(user=request.user)
         return Response(ProfileSerializer(profile).data)
 
     def patch(self, request):
-        profile, created = Profile.objects.get_or_create(
-            user=request.user
-        )
+        profile, created = Profile.objects.get_or_create(user=request.user)
 
         serializer = ProfileSerializer(
             profile,
             data=request.data,
             partial=True
         )
-
         serializer.is_valid(raise_exception=True)
         serializer.save()
 
         return Response(serializer.data)
 
 
-# ---------------------------------------------------------
 # ITEMS: CREATE AND EXPLORE
-# ---------------------------------------------------------
 
 class ItemListCreateView(APIView):
-    parser_classes = [
-        MultiPartParser,
-        FormParser,
-        JSONParser
-    ]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_permissions(self):
         if self.request.method == "POST":
             return [permissions.IsAuthenticated()]
-
         return [permissions.AllowAny()]
 
     def get(self, request):
-        # Show both available and reserved items in Explore.
         items = Item.objects.filter(
             status__in=["available", "reserved"]
         ).select_related(
-            "owner",
-            "reserved_by"
+            "owner", "reserved_by"
         ).order_by("-created_at")
 
         search = request.query_params.get("search")
@@ -238,7 +179,6 @@ class ItemListCreateView(APIView):
             many=True,
             context={"request": request}
         )
-
         return Response(serializer.data)
 
     def post(self, request):
@@ -246,35 +186,23 @@ class ItemListCreateView(APIView):
             data=request.data,
             context={"request": request}
         )
-
         serializer.is_valid(raise_exception=True)
         serializer.save(owner=request.user)
 
-        return Response(
-            serializer.data,
-            status=status.HTTP_201_CREATED
-        )
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
-# ---------------------------------------------------------
 # MY ITEMS
-# ---------------------------------------------------------
 
 class MyItemsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
-
-    parser_classes = [
-        MultiPartParser,
-        FormParser,
-        JSONParser
-    ]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get(self, request):
         items = Item.objects.filter(
             owner=request.user
         ).select_related(
-            "owner",
-            "reserved_by"
+            "owner", "reserved_by"
         ).order_by("-created_at")
 
         serializer = ItemSerializer(
@@ -282,13 +210,10 @@ class MyItemsView(APIView):
             many=True,
             context={"request": request}
         )
-
         return Response(serializer.data)
 
 
-# ---------------------------------------------------------
-# ITEMS RESERVED BY THE CURRENT USER
-# ---------------------------------------------------------
+# ITEMS RESERVED BY CURRENT USER
 
 class ReservedItemsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -298,8 +223,7 @@ class ReservedItemsView(APIView):
             reserved_by=request.user,
             status="reserved"
         ).select_related(
-            "owner",
-            "reserved_by"
+            "owner", "reserved_by"
         ).order_by("-updated_at")
 
         serializer = ItemSerializer(
@@ -307,13 +231,10 @@ class ReservedItemsView(APIView):
             many=True,
             context={"request": request}
         )
-
         return Response(serializer.data)
 
 
-# ---------------------------------------------------------
 # RESERVE AN ITEM
-# ---------------------------------------------------------
 
 class ReserveItemView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -342,21 +263,11 @@ class ReserveItemView(APIView):
 
         item.reserved_by = request.user
         item.status = "reserved"
-
-        item.save(
-            update_fields=[
-                "reserved_by",
-                "status",
-                "updated_at"
-            ]
-        )
+        item.save(update_fields=["reserved_by", "status", "updated_at"])
 
         return Response({
             "detail": "Item reserved successfully.",
-            "item": ItemSerializer(
-                item,
-                context={"request": request}
-            ).data
+            "item": ItemSerializer(item, context={"request": request}).data
         })
 
     @transaction.atomic
@@ -377,40 +288,21 @@ class ReserveItemView(APIView):
 
         item.reserved_by = None
         item.status = "available"
+        item.save(update_fields=["reserved_by", "status", "updated_at"])
 
-        item.save(
-            update_fields=[
-                "reserved_by",
-                "status",
-                "updated_at"
-            ]
-        )
-
-        return Response({
-            "detail": "Reservation cancelled successfully."
-        })
+        return Response({"detail": "Reservation cancelled successfully."})
 
 
-# ---------------------------------------------------------
 # ITEM DETAILS, UPDATE AND DELETE
-# ---------------------------------------------------------
 
 class ItemDetailView(APIView):
-    permission_classes = [
-        permissions.IsAuthenticatedOrReadOnly
-    ]
-
-    parser_classes = [
-        MultiPartParser,
-        FormParser,
-        JSONParser
-    ]
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_object(self, pk):
         try:
             return Item.objects.select_related(
-                "owner",
-                "reserved_by"
+                "owner", "reserved_by"
             ).get(pk=pk)
         except Item.DoesNotExist:
             return None
@@ -425,26 +317,16 @@ class ItemDetailView(APIView):
             )
 
         return Response(
-            ItemSerializer(
-                item,
-                context={"request": request}
-            ).data
+            ItemSerializer(item, context={"request": request}).data
         )
 
     def put(self, request, pk):
-        return self.update_item(
-            request,
-            pk,
-            partial=False
-        )
+        return self.update_item(request, pk, partial=False)
 
     def patch(self, request, pk):
-        return self.update_item(
-            request,
-            pk,
-            partial=True
-        )
+        return self.update_item(request, pk, partial=True)
 
+    @transaction.atomic
     def update_item(self, request, pk, partial):
         item = self.get_object(pk)
 
@@ -454,7 +336,6 @@ class ItemDetailView(APIView):
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        # Only the owner can update an item.
         if item.owner_id != request.user.id:
             return Response(
                 {"detail": "You can only edit your own items."},
@@ -463,9 +344,8 @@ class ItemDetailView(APIView):
 
         submitted_fields = set(request.data.keys())
 
-        # Handle Mark as Done / Mark as Available separately.
+        # Handle completion separately from ordinary listing edits.
         if "status" in submitted_fields:
-
             if submitted_fields != {"status"}:
                 return Response(
                     {
@@ -477,51 +357,55 @@ class ItemDetailView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            # Never modify an item that is reserved.
-            if item.status == "reserved" or item.reserved_by_id is not None:
+            new_status = request.data.get("status")
+
+            # Only allow completion through this endpoint.
+            # A reserved item can be completed after handover.
+            if new_status != "completed":
                 return Response(
                     {
                         "detail": (
-                            "This item is reserved. "
-                            "Its reservation must remain protected."
+                            "This action only confirms completion. "
+                            "A completed item cannot be reopened here."
                         )
                     },
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            new_status = request.data.get("status")
-
-            allowed_statuses = [
-                "available",
-                "completed"
-            ]
-
-            if new_status not in allowed_statuses:
+            if item.status == "completed":
                 return Response(
-                    {"detail": "Invalid item status."},
+                    {"detail": "This item is already completed."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            item.status = new_status
+            if item.status not in ["available", "reserved"]:
+                return Response(
+                    {"detail": "This item cannot be completed."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
 
+            # Completion confirms the handover, so clear the reservation.
+            item.status = "completed"
+            item.reserved_by = None
             item.save(
-                update_fields=[
-                    "status",
-                    "updated_at"
-                ]
+                update_fields=["status", "reserved_by", "updated_at"]
             )
 
             return Response(
-                ItemSerializer(
-                    item,
-                    context={"request": request}
-                ).data
+                ItemSerializer(item, context={"request": request}).data
             )
 
-        # Do not permit normal edits to reserved items.
+        # Keep reserved listings protected from ordinary edits.
         if item.status == "reserved" or item.reserved_by_id is not None:
             return Response(
                 {"detail": "A reserved item cannot be edited."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Completed listings should not be edited.
+        if item.status == "completed":
+            return Response(
+                {"detail": "A completed listing cannot be edited."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -531,7 +415,6 @@ class ItemDetailView(APIView):
             partial=partial,
             context={"request": request}
         )
-
         serializer.is_valid(raise_exception=True)
         serializer.save()
 
@@ -563,27 +446,17 @@ class ItemDetailView(APIView):
             )
 
         item.delete()
-
-        return Response({
-            "detail": "Item deleted successfully."
-        })
+        return Response({"detail": "Item deleted successfully."})
 
 
-# ---------------------------------------------------------
 # COLLECTORS AND RECYCLING CENTRES
-# ---------------------------------------------------------
 
 class CollectorListView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        profiles = Profile.objects.select_related(
-            "user"
-        ).filter(
-            account_type__in=[
-                "collector",
-                "recycling_centre"
-            ]
+        profiles = Profile.objects.select_related("user").filter(
+            account_type__in=["collector", "recycling_centre"]
         )
 
         search = request.query_params.get("search")
@@ -598,9 +471,7 @@ class CollectorListView(APIView):
             )
 
         if area:
-            profiles = profiles.filter(
-                area__icontains=area
-            )
+            profiles = profiles.filter(area__icontains=area)
 
         if material:
             profiles = profiles.filter(
@@ -628,9 +499,7 @@ class CollectorListView(APIView):
         return Response(results)
 
 
-# ---------------------------------------------------------
 # PUBLIC HOME PAGE STATISTICS
-# ---------------------------------------------------------
 
 class HomeStatisticsView(APIView):
     permission_classes = [permissions.AllowAny]
@@ -638,23 +507,16 @@ class HomeStatisticsView(APIView):
     def get(self, request):
         return Response({
             "items_listed": Item.objects.count(),
-
             "collectors_registered": Profile.objects.filter(
-                account_type__in=[
-                    "collector",
-                    "recycling_centre"
-                ]
+                account_type__in=["collector", "recycling_centre"]
             ).count(),
-
             "items_given_home": Item.objects.filter(
                 status="completed"
             ).count(),
         })
 
 
-# ---------------------------------------------------------
 # CONVERSATIONS
-# ---------------------------------------------------------
 
 class ConversationListCreateView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -663,8 +525,7 @@ class ConversationListCreateView(APIView):
         conversations = Conversation.objects.filter(
             participants=request.user
         ).distinct().prefetch_related(
-            "participants",
-            "messages"
+            "participants", "messages"
         ).order_by("-updated_at")
 
         serializer = ConversationSerializer(
@@ -672,7 +533,6 @@ class ConversationListCreateView(APIView):
             many=True,
             context={"request": request}
         )
-
         return Response(serializer.data)
 
     def post(self, request):
@@ -690,7 +550,6 @@ class ConversationListCreateView(APIView):
                     {"detail": "Item not found."},
                     status=status.HTTP_404_NOT_FOUND
                 )
-
             recipient = item.owner
 
         elif recipient_id:
@@ -701,7 +560,6 @@ class ConversationListCreateView(APIView):
                     {"detail": "Recipient not found."},
                     status=status.HTTP_404_NOT_FOUND
                 )
-
         else:
             return Response(
                 {"detail": "Provide an item or recipient_id."},
@@ -710,11 +568,7 @@ class ConversationListCreateView(APIView):
 
         if recipient.id == request.user.id:
             return Response(
-                {
-                    "detail": (
-                        "You cannot start a conversation with yourself."
-                    )
-                },
+                {"detail": "You cannot start a conversation with yourself."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -727,43 +581,29 @@ class ConversationListCreateView(APIView):
 
         if conversation is None:
             conversation = Conversation.objects.create(item=item)
-            conversation.participants.add(
-                request.user,
-                recipient
-            )
+            conversation.participants.add(request.user, recipient)
 
         serializer = ConversationSerializer(
             conversation,
             context={"request": request}
         )
 
-        return Response(
-            serializer.data,
-            status=status.HTTP_201_CREATED
-        )
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
-# ---------------------------------------------------------
 # MESSAGES IN A CONVERSATION
-# ---------------------------------------------------------
 
 class ConversationMessagesView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_conversation(self, pk, user):
         try:
-            return Conversation.objects.get(
-                pk=pk,
-                participants=user
-            )
+            return Conversation.objects.get(pk=pk, participants=user)
         except Conversation.DoesNotExist:
             return None
 
     def get(self, request, pk):
-        conversation = self.get_conversation(
-            pk,
-            request.user
-        )
+        conversation = self.get_conversation(pk, request.user)
 
         if conversation is None:
             return Response(
@@ -783,18 +623,11 @@ class ConversationMessagesView(APIView):
             "sender"
         ).order_by("created_at")
 
-        serializer = MessageSerializer(
-            messages,
-            many=True
-        )
-
+        serializer = MessageSerializer(messages, many=True)
         return Response(serializer.data)
 
     def post(self, request, pk):
-        conversation = self.get_conversation(
-            pk,
-            request.user
-        )
+        conversation = self.get_conversation(pk, request.user)
 
         if conversation is None:
             return Response(
@@ -808,23 +641,15 @@ class ConversationMessagesView(APIView):
                 "content": request.data.get("content", "")
             }
         )
-
         serializer.is_valid(raise_exception=True)
         serializer.save(sender=request.user)
 
-        conversation.save(
-            update_fields=["updated_at"]
-        )
+        conversation.save(update_fields=["updated_at"])
 
-        return Response(
-            serializer.data,
-            status=status.HTTP_201_CREATED
-        )
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
-# ---------------------------------------------------------
 # EDIT OR DELETE A MESSAGE
-# ---------------------------------------------------------
 
 class MessageDetailView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -832,8 +657,7 @@ class MessageDetailView(APIView):
     def get_object(self, pk):
         try:
             return Message.objects.select_related(
-                "conversation",
-                "sender"
+                "conversation", "sender"
             ).get(pk=pk)
         except Message.DoesNotExist:
             return None
@@ -858,7 +682,6 @@ class MessageDetailView(APIView):
             data=request.data,
             partial=True
         )
-
         serializer.is_valid(raise_exception=True)
         serializer.save()
 
@@ -880,27 +703,19 @@ class MessageDetailView(APIView):
             )
 
         message.delete()
-
-        return Response({
-            "detail": "Message deleted successfully."
-        })
+        return Response({"detail": "Message deleted successfully."})
 
 
-# ---------------------------------------------------------
 # DELIVERIES
-# ---------------------------------------------------------
 
 class DeliveryListCreateView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
         deliveries = Delivery.objects.filter(
-            Q(buyer=request.user) |
-            Q(seller=request.user)
+            Q(buyer=request.user) | Q(seller=request.user)
         ).select_related(
-            "item",
-            "buyer",
-            "seller"
+            "item", "buyer", "seller"
         ).prefetch_related(
             "updates"
         ).order_by("-created_at")
@@ -910,14 +725,13 @@ class DeliveryListCreateView(APIView):
             many=True,
             context={"request": request}
         )
-
         return Response(serializer.data)
 
     def post(self, request):
         item_id = request.data.get("item")
         address = (
-            request.data.get("address")
-            or request.data.get("delivery_address")
+            request.data.get("address") or
+            request.data.get("delivery_address")
         )
 
         if not item_id or not address:
@@ -936,21 +750,13 @@ class DeliveryListCreateView(APIView):
 
         if item.owner_id == request.user.id:
             return Response(
-                {
-                    "detail": (
-                        "You cannot arrange delivery for your own item."
-                    )
-                },
+                {"detail": "You cannot arrange delivery for your own item."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
         if item.reserved_by_id != request.user.id:
             return Response(
-                {
-                    "detail": (
-                        "You must reserve this item before arranging delivery."
-                    )
-                },
+                {"detail": "You must reserve this item before arranging delivery."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -963,11 +769,7 @@ class DeliveryListCreateView(APIView):
 
             if not paid:
                 return Response(
-                    {
-                        "detail": (
-                            "Payment must be confirmed before delivery."
-                        )
-                    },
+                    {"detail": "Payment must be confirmed before delivery."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -987,17 +789,11 @@ class DeliveryListCreateView(APIView):
 
         return Response(
             serializer.data,
-            status=(
-                status.HTTP_201_CREATED
-                if created
-                else status.HTTP_200_OK
-            )
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
         )
 
 
-# ---------------------------------------------------------
 # DELIVERY DETAILS AND STATUS UPDATES
-# ---------------------------------------------------------
 
 class DeliveryDetailView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -1005,9 +801,7 @@ class DeliveryDetailView(APIView):
     def get_object(self, pk):
         try:
             return Delivery.objects.select_related(
-                "item",
-                "buyer",
-                "seller"
+                "item", "buyer", "seller"
             ).prefetch_related(
                 "updates"
             ).get(pk=pk)
@@ -1023,10 +817,7 @@ class DeliveryDetailView(APIView):
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        if request.user.id not in [
-            delivery.buyer_id,
-            delivery.seller_id
-        ]:
+        if request.user.id not in [delivery.buyer_id, delivery.seller_id]:
             return Response(
                 {"detail": "You cannot view this delivery."},
                 status=status.HTTP_403_FORBIDDEN
@@ -1050,32 +841,22 @@ class DeliveryDetailView(APIView):
 
         if request.user.id != delivery.seller_id:
             return Response(
-                {
-                    "detail": (
-                        "Only the seller can update delivery progress."
-                    )
-                },
+                {"detail": "Only the seller can update delivery progress."},
                 status=status.HTTP_403_FORBIDDEN
             )
 
         new_status = request.data.get("status")
-
-        # Accept both naming conventions used by the frontend.
         location = (
-            request.data.get("location")
-            or request.data.get("current_location")
-            or ""
+            request.data.get("location") or
+            request.data.get("current_location") or ""
         )
-
         note = (
-            request.data.get("note")
-            or request.data.get("status_note")
-            or ""
+            request.data.get("note") or
+            request.data.get("status_note") or ""
         )
 
         valid_statuses = [
-            choice[0]
-            for choice in Delivery.DELIVERY_STATUS_CHOICES
+            choice[0] for choice in Delivery.DELIVERY_STATUS_CHOICES
         ]
 
         if new_status and new_status not in valid_statuses:
@@ -1111,9 +892,7 @@ class DeliveryDetailView(APIView):
         )
 
 
-# ---------------------------------------------------------
 # M-PESA CONFIGURATION
-# ---------------------------------------------------------
 
 def mpesa_access_token():
     consumer_key = getattr(
@@ -1121,13 +900,11 @@ def mpesa_access_token():
         "MPESA_CONSUMER_KEY",
         os.getenv("MPESA_CONSUMER_KEY", "")
     )
-
     consumer_secret = getattr(
         settings,
         "MPESA_CONSUMER_SECRET",
         os.getenv("MPESA_CONSUMER_SECRET", "")
     )
-
     environment = getattr(
         settings,
         "MPESA_ENVIRONMENT",
@@ -1135,9 +912,7 @@ def mpesa_access_token():
     )
 
     if not consumer_key or not consumer_secret:
-        raise ValueError(
-            "M-Pesa consumer credentials are not configured."
-        )
+        raise ValueError("M-Pesa consumer credentials are not configured.")
 
     if environment == "production":
         url = (
@@ -1155,15 +930,12 @@ def mpesa_access_token():
         auth=(consumer_key, consumer_secret),
         timeout=30
     )
-
     response.raise_for_status()
 
     return response.json()["access_token"]
 
 
-# ---------------------------------------------------------
 # CREATE PAYMENT AND INITIATE M-PESA STK PUSH
-# ---------------------------------------------------------
 
 class PaymentListCreateView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -1171,16 +943,9 @@ class PaymentListCreateView(APIView):
     def get(self, request):
         payments = Payment.objects.filter(
             buyer=request.user
-        ).select_related(
-            "item"
-        ).order_by("-created_at")
+        ).select_related("item").order_by("-created_at")
 
-        return Response(
-            PaymentSerializer(
-                payments,
-                many=True
-            ).data
-        )
+        return Response(PaymentSerializer(payments, many=True).data)
 
     def post(self, request):
         item_id = request.data.get("item")
@@ -1202,21 +967,13 @@ class PaymentListCreateView(APIView):
 
         if item.destination != "sell":
             return Response(
-                {
-                    "detail": (
-                        "Payment is only required for items listed for sale."
-                    )
-                },
+                {"detail": "Payment is only required for items listed for sale."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
         if item.reserved_by_id != request.user.id:
             return Response(
-                {
-                    "detail": (
-                        "Reserve this item before making payment."
-                    )
-                },
+                {"detail": "Reserve this item before making payment."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -1231,19 +988,16 @@ class PaymentListCreateView(APIView):
             "MPESA_SHORTCODE",
             os.getenv("MPESA_SHORTCODE", "")
         )
-
         passkey = getattr(
             settings,
             "MPESA_PASSKEY",
             os.getenv("MPESA_PASSKEY", "")
         )
-
         callback_url = getattr(
             settings,
             "MPESA_CALLBACK",
             os.getenv("MPESA_CALLBACK", "")
         )
-
         environment = getattr(
             settings,
             "MPESA_ENVIRONMENT",
@@ -1274,24 +1028,14 @@ class PaymentListCreateView(APIView):
 
         if amount < 1:
             return Response(
-                {
-                    "detail": (
-                        "The payment amount must be at least KSh 1."
-                    )
-                },
+                {"detail": "The payment amount must be at least KSh 1."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        timestamp = timezone.localtime().strftime(
-            "%Y%m%d%H%M%S"
-        )
+        timestamp = timezone.localtime().strftime("%Y%m%d%H%M%S")
 
         password = base64.b64encode(
-            (
-                str(shortcode)
-                + str(passkey)
-                + timestamp
-            ).encode("utf-8")
+            (str(shortcode) + str(passkey) + timestamp).encode("utf-8")
         ).decode("utf-8")
 
         if environment == "production":
@@ -1337,9 +1081,7 @@ class PaymentListCreateView(APIView):
             if response.status_code not in [200, 201]:
                 return Response(
                     {
-                        "detail": (
-                            "M-Pesa could not start the payment."
-                        ),
+                        "detail": "M-Pesa could not start the payment.",
                         "mpesa_response": result
                     },
                     status=status.HTTP_502_BAD_GATEWAY
@@ -1351,21 +1093,13 @@ class PaymentListCreateView(APIView):
                 amount=item.price,
                 phone_number=phone,
                 status="pending",
-                checkout_request_id=result.get(
-                    "CheckoutRequestID",
-                    ""
-                ),
-                merchant_request_id=result.get(
-                    "MerchantRequestID",
-                    ""
-                )
+                checkout_request_id=result.get("CheckoutRequestID", ""),
+                merchant_request_id=result.get("MerchantRequestID", "")
             )
 
             return Response(
                 {
-                    "detail": (
-                        "Payment request sent. Check your phone."
-                    ),
+                    "detail": "Payment request sent. Check your phone.",
                     "payment": PaymentSerializer(payment).data,
                     "mpesa_response": result
                 },
@@ -1379,18 +1113,14 @@ class PaymentListCreateView(APIView):
         ) as error:
             return Response(
                 {
-                    "detail": (
-                        "Unable to initiate M-Pesa payment."
-                    ),
+                    "detail": "Unable to initiate M-Pesa payment.",
                     "error": str(error)
                 },
                 status=status.HTTP_502_BAD_GATEWAY
             )
 
 
-# ---------------------------------------------------------
 # M-PESA CALLBACK
-# ---------------------------------------------------------
 
 @csrf_exempt
 def mpesa_callback(request):
@@ -1419,8 +1149,7 @@ def mpesa_callback(request):
 
         if result_code == 0:
             metadata = callback.get(
-                "CallbackMetadata",
-                {}
+                "CallbackMetadata", {}
             ).get("Item", [])
 
             metadata_values = {
@@ -1432,18 +1161,11 @@ def mpesa_callback(request):
             payment.mpesa_receipt_number = metadata_values.get(
                 "MpesaReceiptNumber"
             )
-
             payment.save()
 
         else:
             payment.status = "failed"
-
-            payment.save(
-                update_fields=[
-                    "status",
-                    "updated_at"
-                ]
-            )
+            payment.save(update_fields=["status", "updated_at"])
 
         return JsonResponse({
             "ResultCode": 0,

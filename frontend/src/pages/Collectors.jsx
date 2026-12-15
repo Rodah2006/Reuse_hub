@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "../api";
 import "./Collectors.css";
 
-function Collectors({ onContact }) {
+function Collectors({ onContactSeller }) {
   const [material, setMaterial] = useState("All");
   const [area, setArea] = useState("");
   const [collectorType, setCollectorType] = useState("All");
@@ -12,7 +12,6 @@ function Collectors({ onContact }) {
   const [usingMockups, setUsingMockups] = useState(false);
   const [error, setError] = useState("");
 
-  // Sample collectors used when Django has no collector records.
   const mockupCollectors = [
     {
       id: "demo-1",
@@ -48,38 +47,30 @@ function Collectors({ onContact }) {
     },
   ];
 
-  // Convert Django account types into readable labels.
   function getCollectorType(collector) {
     const accountType =
       collector.account_type ||
       collector.profile?.account_type ||
+      collector.user?.profile?.account_type ||
       "";
 
-    if (accountType === "household") {
-      return "Individual collector";
-    }
-
-    if (accountType === "recycling_centre") {
-      return "Recycling centre";
-    }
-
-    if (accountType === "collector") {
-      return "Collector";
-    }
+    if (accountType === "household") return "Individual collector";
+    if (accountType === "recycling_centre") return "Recycling centre";
+    if (accountType === "collector") return "Collector";
 
     return collector.type || collector.business_type || "Collector";
   }
 
-  // Convert Django records into the format used by the cards.
   function normalizeCollector(collector, index) {
     const materialsValue =
       collector.materials_collected ??
       collector.profile?.materials_collected ??
+      collector.user?.profile?.materials_collected ??
       collector.materials ??
       [];
 
-    const materials = Array.isArray(materialsValue)
-      ? materials
+    const collectorMaterials = Array.isArray(materialsValue)
+      ? materialsValue
       : typeof materialsValue === "string"
         ? materialsValue.split(",").map((item) => item.trim()).filter(Boolean)
         : [];
@@ -91,26 +82,37 @@ function Collectors({ onContact }) {
       collector.user?.username ||
       `Collector ${index + 1}`;
 
+    // Preserve the actual Django User ID.
+    // Do not use the Profile ID as a fallback.
+    const userId =
+      collector.user_id ??
+      collector.user?.id ??
+      collector.owner_id ??
+      collector.owner?.id ??
+      null;
+
     return {
       id: collector.id ?? `django-${index}`,
+      user_id: userId,
       name,
       type: getCollectorType(collector),
       location:
         collector.area ||
         collector.profile?.area ||
+        collector.user?.profile?.area ||
         collector.location ||
         "Location not provided",
-      materials,
+      materials: collectorMaterials,
       contact:
         collector.contact ||
         collector.profile?.contact ||
+        collector.user?.profile?.contact ||
         collector.phone ||
         "",
       source: "django",
     };
   }
 
-  // Load collectors from Django.
   useEffect(() => {
     let active = true;
 
@@ -123,9 +125,18 @@ function Collectors({ onContact }) {
 
         const records = Array.isArray(data)
           ? data
-          : data?.results || data?.collectors || [];
+          : data?.results ||
+            data?.collectors ||
+            data?.data ||
+            [];
 
-        const normalized = records.map(normalizeCollector);
+        console.log("COLLECTOR API RESPONSE:", data);
+
+        const normalized = records.map((collector, index) =>
+          normalizeCollector(collector, index)
+        );
+
+        console.log("NORMALIZED COLLECTORS:", normalized);
 
         if (!active) return;
 
@@ -140,8 +151,10 @@ function Collectors({ onContact }) {
         if (!active) return;
 
         console.error("Could not load Django collectors:", err);
+
         setDjangoCollectors([]);
         setUsingMockups(true);
+
         setError(
           "Live collector information is temporarily unavailable. Showing sample listings."
         );
@@ -157,12 +170,10 @@ function Collectors({ onContact }) {
     };
   }, []);
 
-  // Use Django records when available; otherwise use samples.
   const collectors = usingMockups
     ? mockupCollectors
     : djangoCollectors;
 
-  // Filter by material, area and collector type.
   const filteredCollectors = collectors.filter((collector) => {
     const matchesMaterial =
       material === "All" ||
@@ -181,20 +192,46 @@ function Collectors({ onContact }) {
     return matchesMaterial && matchesArea && matchesType;
   });
 
-  function handleContact(collector) {
-    if (onContact) {
-      onContact(collector);
-    } else if (collector.contact) {
-      alert(`Contact: ${collector.contact}`);
-    } else {
-      alert("Contact details are not available for this listing yet.");
+  function handleMessage(collector) {
+    // This log should appear every time the button is clicked.
+    console.log("COLLECTOR MESSAGE BUTTON CLICKED:", collector);
+
+    setError("");
+
+    if (!collector.user_id) {
+      console.error("Collector has no Django User ID:", collector);
+
+      setError(
+        "This collector has no valid registered user ID. Check the browser Console."
+      );
+      return;
     }
+
+    if (typeof onContactSeller !== "function") {
+      console.error("onContactSeller function is not connected.");
+
+      setError(
+        "Messaging is not connected. Please check the application navigation."
+      );
+      return;
+    }
+
+    const contact = {
+      ...collector,
+      owner_id: collector.user_id,
+      owner_name: collector.name,
+      name: collector.name,
+      isCollector: true,
+    };
+
+    console.log("SENDING COLLECTOR TO MESSAGES:", contact);
+
+    onContactSeller(contact);
   }
 
   return (
     <div className="collectors-page">
       <main className="collectors-content">
-
         <h1>Find collectors and recycling centres</h1>
 
         <p className="collectors-intro">
@@ -263,7 +300,6 @@ function Collectors({ onContact }) {
             <div className="collectors-grid">
               {filteredCollectors.map((collector) => (
                 <div className="collector-card" key={collector.id}>
-
                   <div className="collector-heading">
                     <h3>{collector.name}</h3>
 
@@ -293,11 +329,11 @@ function Collectors({ onContact }) {
                   <button
                     type="button"
                     className="contact-btn"
-                    onClick={() => handleContact(collector)}
+                    onClick={() => handleMessage(collector)}
+                    title="Start a chat with this collector"
                   >
-                    Contact
+                    Message
                   </button>
-
                 </div>
               ))}
             </div>
@@ -310,7 +346,6 @@ function Collectors({ onContact }) {
             )}
           </>
         )}
-
       </main>
 
       <footer className="collectors-footer">

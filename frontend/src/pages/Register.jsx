@@ -95,7 +95,7 @@ function Register({ onLogin, onRegistrationSuccess }) {
         },
         body: JSON.stringify({
           ...formData,
-          materials_collected: selectedMaterials.join(", "),
+          materials_collected: selectedMaterials,
         }),
       });
 

@@ -14,7 +14,6 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
   const [photoPreview, setPhotoPreview] = useState(null);
   const [editError, setEditError] = useState("");
 
-  // Collection preferences
   const [offersCollection, setOffersCollection] = useState(
     Boolean(user?.offers_collection ?? user?.profile?.offers_collection)
   );
@@ -33,14 +32,11 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
   const accountType = user?.account_type || user?.profile?.account_type;
   const isHousehold = accountType === "household";
 
-  // Keep collection preferences in sync when the user data loads.
   useEffect(() => {
     setOffersCollection(
       Boolean(user?.offers_collection ?? user?.profile?.offers_collection)
     );
-    setCollectionArea(
-      user?.area || user?.profile?.area || ""
-    );
+    setCollectionArea(user?.area || user?.profile?.area || "");
     setCollectionMaterials(
       user?.materials_collected ||
       user?.profile?.materials_collected ||
@@ -121,6 +117,10 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
     (item) => getStatus(item) === "available"
   ).length;
 
+  const reservedCount = items.filter(
+    (item) => getStatus(item) === "reserved"
+  ).length;
+
   const completedCount = items.filter(
     (item) => getStatus(item) === "completed"
   ).length;
@@ -139,16 +139,24 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
     return `http://localhost:8000${photo.startsWith("/") ? "" : "/"}${photo}`;
   };
 
+  // Confirm actual handover. Do not automatically complete on reservation or payment.
   const markDone = async (item) => {
-    const newStatus =
-      getStatus(item) === "completed" ? "available" : "completed";
+    if (getStatus(item) === "completed") return;
+
+    const confirmed = window.confirm(
+      item.status === "reserved"
+        ? "Has this reserved item actually been handed over to the person who reserved it?"
+        : "Has this item actually been given, exchanged, collected or handed over?"
+    );
+
+    if (!confirmed) return;
 
     setUpdatingId(item.id);
 
     try {
       const updated = await apiFetch(`/items/${item.id}/`, {
         method: "PATCH",
-        body: { status: newStatus },
+        body: { status: "completed" },
       });
 
       setItems((current) =>
@@ -159,8 +167,10 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
         )
       );
     } catch (err) {
-      console.error("Could not update item:", err);
-      window.alert("Could not update this listing. Please try again.");
+      console.error("Could not complete item:", err);
+      window.alert(
+        err.message || "Could not update this listing. Please try again."
+      );
     } finally {
       setUpdatingId(null);
     }
@@ -183,13 +193,20 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
       );
     } catch (err) {
       console.error("Could not remove item:", err);
-      window.alert("Could not remove this listing. Please try again.");
+      window.alert(
+        err.message || "Could not remove this listing. Please try again."
+      );
     } finally {
       setUpdatingId(null);
     }
   };
 
   const openEdit = (item) => {
+    if (getStatus(item) !== "available") {
+      window.alert("Only available listings can be edited.");
+      return;
+    }
+
     setEditingItem(item);
     setEditForm({
       name: item.name || "",
@@ -262,8 +279,6 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
       formData.append("price", editForm.price);
     }
 
-    // Only send a photo if a new one was selected.
-    // Otherwise, the existing photo remains unchanged.
     if (newPhoto) {
       formData.append("photo", newPhoto);
     }
@@ -308,12 +323,8 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
 
         <section className="myhub-welcome">
           <div>
-            <p className="myhub-welcome-label">
-              YOUR PERSONAL DASHBOARD
-            </p>
-
+            <p className="myhub-welcome-label">YOUR PERSONAL DASHBOARD</p>
             <h1>Welcome back, {displayName}!</h1>
-
             <p>
               Keep track of your listed items and see the difference
               you're making through reuse.
@@ -339,6 +350,14 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
           </div>
 
           <div className="myhub-stat">
+            <div className="stat-icon">◷</div>
+            <div>
+              <p>Reserved</p>
+              <h2>{loading ? "—" : reservedCount}</h2>
+            </div>
+          </div>
+
+          <div className="myhub-stat">
             <div className="stat-icon">✓</div>
             <div>
               <p>Completed</p>
@@ -357,17 +376,8 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
               <h2>View</h2>
             </div>
           </button>
-
-          <div className="myhub-stat">
-            <div className="stat-icon">🌱</div>
-            <div>
-              <p>Items given a new home</p>
-              <h2>{loading ? "—" : completedCount}</h2>
-            </div>
-          </div>
         </section>
 
-        {/* Collection preferences for household accounts */}
         {isHousehold && (
           <section className="myhub-listings-panel myhub-collection-settings">
             <div className="myhub-section-heading">
@@ -452,7 +462,6 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
         )}
 
         <div className="myhub-dashboard-grid">
-
           <section className="myhub-listings-panel">
             <div className="myhub-section-heading">
               <div>
@@ -476,7 +485,9 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
             ) : (
               <div className="myhub-listing-grid">
                 {items.map((item) => {
-                  const completed = getStatus(item) === "completed";
+                  const itemStatus = getStatus(item);
+                  const completed = itemStatus === "completed";
+                  const reserved = itemStatus === "reserved";
                   const image = getImage(item);
 
                   return (
@@ -502,13 +513,15 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
                         </div>
 
                         <span
-                          className={
-                            completed
-                              ? "myhub-status completed"
-                              : "myhub-status"
-                          }
+                          className={`myhub-status ${
+                            completed ? "completed" : reserved ? "reserved" : ""
+                          }`}
                         >
-                          {completed ? "Completed" : "Available"}
+                          {completed
+                            ? "Completed"
+                            : reserved
+                            ? "Reserved"
+                            : "Available"}
                         </span>
                       </div>
 
@@ -526,36 +539,48 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
                         )}
 
                         <div className="myhub-item-actions">
-                          <button
-                            className="myhub-edit-btn"
-                            type="button"
-                            disabled={updatingId === item.id}
-                            onClick={() => openEdit(item)}
-                          >
-                            Edit listing
-                          </button>
+                          {!completed && !reserved && (
+                            <button
+                              className="myhub-edit-btn"
+                              type="button"
+                              disabled={updatingId === item.id}
+                              onClick={() => openEdit(item)}
+                            >
+                              Edit listing
+                            </button>
+                          )}
 
-                          <button
-                            className="myhub-done-btn"
-                            type="button"
-                            disabled={updatingId === item.id}
-                            onClick={() => markDone(item)}
-                          >
-                            {updatingId === item.id
-                              ? "Saving..."
-                              : completed
-                              ? "Mark available"
-                              : "Mark as done"}
-                          </button>
+                          {reserved && (
+                            <span>
+                              Reserved by a community member
+                            </span>
+                          )}
 
-                          <button
-                            className="myhub-delete-btn"
-                            type="button"
-                            disabled={updatingId === item.id}
-                            onClick={() => deleteItem(item.id)}
-                          >
-                            Remove
-                          </button>
+                          {!completed && (
+                            <button
+                              className="myhub-done-btn"
+                              type="button"
+                              disabled={updatingId === item.id}
+                              onClick={() => markDone(item)}
+                            >
+                              {updatingId === item.id
+                                ? "Saving..."
+                                : reserved
+                                ? "Confirm handover"
+                                : "Mark as done"}
+                            </button>
+                          )}
+
+                          {!reserved && (
+                            <button
+                              className="myhub-delete-btn"
+                              type="button"
+                              disabled={updatingId === item.id}
+                              onClick={() => deleteItem(item.id)}
+                            >
+                              Remove
+                            </button>
+                          )}
                         </div>
                       </div>
                     </article>
@@ -579,7 +604,6 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
           </section>
 
           <aside className="myhub-side-panel">
-
             <section className="myhub-activity-panel">
               <div className="myhub-section-heading">
                 <div>
@@ -600,18 +624,21 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
               </div>
 
               <div className="myhub-activity-item">
-                <div className="activity-icon">✉</div>
+                <div className="activity-icon">◷</div>
                 <div>
-                  <h3>Community messages</h3>
-                  <p>Open your messages to continue conversations.</p>
+                  <h3>Reserved listings</h3>
+                  <p>
+                    You have {reservedCount} item
+                    {reservedCount === 1 ? "" : "s"} reserved by community members.
+                  </p>
                 </div>
               </div>
 
               <div className="myhub-activity-item">
-                <div className="activity-icon">♻</div>
+                <div className="activity-icon">✉</div>
                 <div>
-                  <h3>Keep reusing</h3>
-                  <p>Give your unused items a new destination.</p>
+                  <h3>Community messages</h3>
+                  <p>Open your messages to continue conversations.</p>
                 </div>
               </div>
             </section>
@@ -654,7 +681,6 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
             Share an item →
           </button>
         </section>
-
       </main>
 
       <footer className="myhub-footer">
@@ -732,6 +758,7 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
                     <option value="sell">Sell</option>
                     <option value="recycle">Recycle</option>
                     <option value="repair">Repair</option>
+                    <option value="exchange">Exchange</option>
                   </select>
                 </label>
               </div>
@@ -785,10 +812,7 @@ function MyHub({ user, onExplore, onCollectors, onListItem, onMessages }) {
                   {photoPreview ? (
                     <img src={photoPreview} alt="New item preview" />
                   ) : getImage(editingItem) ? (
-                    <img
-                      src={getImage(editingItem)}
-                      alt="Current item"
-                    />
+                    <img src={getImage(editingItem)} alt="Current item" />
                   ) : (
                     <div className="myhub-image-placeholder">
                       <span>♻</span>
